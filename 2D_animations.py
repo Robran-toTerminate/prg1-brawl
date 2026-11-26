@@ -1,27 +1,31 @@
 import math
+import random
+import time
+
 text_2D = '''
-012345
-012345
-012345
-012345
-012345
+01234567
+01234567
+01234567
+01234567
+01234567
 '''
+
+test_text = '''
+        
+        
+        
+  MOR   
+        
+        
+        
+'''
+
 print(text_2D)
 
 effects_2D = []
+width = 8+1
 
 
-y = 0
-for char in text_2D: #Effects setup
-    if char == "\n":
-        y+=1
-        effects_2D.append([])
-    else:
-        effects_2D[y-1].append(0)
-effects_2D.pop(-1)
-
-
-effects_2D[1][2] = [1,2]
 def handle_effects(text):
     output = ""
     for y in range(len(effects_2D)):
@@ -32,17 +36,28 @@ def handle_effects(text):
             if type(effects_2D[y][x]) == int:
                 match effects_2D[y][x]:
                     case 1: output += " "
-                    case _: output += text[y*7+x+1]
+                    case _: output += text[y*width+x+1]
 
             elif type(effects_2D[y][x]) == list:
                 match effects_2D[y][x][0]: #Reserve the spots
                     case 1: output += " "; effects_2D[y][x][1]-=1
                     case 2:
-                        pass
+                        if y-1 >= 0 and effects_2D[y-1][x] == 0: effects_2D[y-1][x] = [2.1, random.randint(0,effects_2D[y][x][1])]
+                        if y+1 < len(effects_2D) and effects_2D[y+1][x] == 0: effects_2D[y+1][x] = [2.1, random.randint(0,effects_2D[y][x][1])]
+
+                        if x-1 >= 0 and effects_2D[y][x-1] == 0: effects_2D[y][x-1] = [2.1, random.randint(0,effects_2D[y][x][1])]
+                        if x+1 < len(effects_2D[y]) and effects_2D[y][x+1] == 0: effects_2D[y][x+1] = [2.1, random.randint(0,effects_2D[y][x][1])]
+
+                        output += "X"
+
+                        effects_2D[y][x][1] -= 1
+                    case _:
+                        output += "x" #text[y*width+x+1]
+                        
 
 
                 if effects_2D[y][x][1] <= 0:
-                    effects_2D[y][x] = 0
+                    effects_2D[y][x] = 4
 
     for y in range(len(effects_2D)): #Turn reservations into regulars
         for x in range(len(effects_2D[y])):
@@ -50,7 +65,29 @@ def handle_effects(text):
                 effects_2D[y][x][0] = math.floor(effects_2D[y][x][0])
 
     return output
-    
 
-for i in range(4):
-    print(handle_effects(text_2D))
+def clear_effects(text):
+    global effects_2D
+    effects_2D = []
+    y = 0
+    for char in text: #Effects setup
+        if char == "\n":
+            y+=1
+            effects_2D.append([])
+        else:
+            effects_2D[y-1].append(0)
+    effects_2D.pop(-1)
+
+
+clear_effects(test_text)
+
+
+for i in range(20):
+    effects_2D[2][3] = [2,3]
+    for i in range(3):
+        print(handle_effects(test_text))
+        time.sleep(0.1)
+
+    clear_effects(test_text)
+    print(handle_effects(test_text))
+    time.sleep(1)
