@@ -4,7 +4,7 @@ import time
 
 text_2D = '''
 01234567
-01234567
+01
 01234567
 01234567
 01234567
@@ -13,7 +13,7 @@ text_2D = '''
 test_text = '''
         
         
-        
+
   MOR   
         
         
@@ -24,6 +24,27 @@ print(text_2D)
 
 effects_2D = []
 width = 8+1
+
+
+def clean_text(text):
+    output = ""
+    line_width = 0
+    for char in text:
+        line_width += 1
+        print(char, " wd", line_width)
+        if char == "\n":
+
+            if line_width != width:
+                output += " "* (width - line_width)
+            line_width = 0
+            print(output)
+            print()
+        output += char
+
+    output = output.removeprefix(" "*(width-1))
+
+    return output
+                
 
 
 def handle_effects(text):
@@ -79,15 +100,20 @@ def clear_effects(text):
     effects_2D.pop(-1)
 
 
-clear_effects(test_text)
+
+def run(text):
+    clear_effects(text)
 
 
-for i in range(20):
-    effects_2D[2][3] = [2,3]
-    for i in range(10):
-        print(handle_effects(test_text))
-        time.sleep(0.1)
+    for i in range(20):
+        effects_2D[2][3] = [2,3]
+        for i in range(10):
+            print(handle_effects(text))
+            time.sleep(0.1)
 
-    clear_effects(test_text)
-    print(handle_effects(test_text))
-    time.sleep(1)
+        clear_effects(text)
+        print(handle_effects(text))
+        time.sleep(1)
+
+
+run(clean_text(test_text))
