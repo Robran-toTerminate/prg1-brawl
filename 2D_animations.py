@@ -84,7 +84,7 @@ clear_effects(test_text)
 
 for i in range(20):
     effects_2D[2][3] = [2,3]
-    for i in range(3):
+    for i in range(10):
         print(handle_effects(test_text))
         time.sleep(0.1)
 
