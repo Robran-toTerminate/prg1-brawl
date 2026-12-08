@@ -84,10 +84,16 @@ En simpel fiende som bara gör slumpmässiga actions. Se till att det går att e
 <!-- id: task-1794480028165-45 -->
 Jag inser genom att spela att det är svårt att se vad fienden har gjort, därför lägger jag till att i IDLE sidepanel finns en beskrivning av fiendens förra actions
 
+#### Städer har namn
+<!-- id: task-1796727926598-51 -->
+
 #### Förlust, eller inte
 <!-- id: task-1793874647869-197 -->
 Skriv in möjliheten att förlora eller vinna baserat på antalet städer som man har kvar
 - [ ] Varabler som förvarar hur många städer man själv respektive ens fiende har kvar
+
+#### Hjälp meny
+<!-- id: task-1796727943079-160 -->
 
 #### Upkeep
 <!-- id: task-1793874527735-160 -->

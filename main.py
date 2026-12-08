@@ -32,10 +32,13 @@ class SIDE_PANEL_STATE():
     BUILD = 2
 
     NOTIFICATION = 3
-side_panel_state = SIDE_PANEL_STATE.IDLE
+    STATS = 4
+side_panel_state = SIDE_PANEL_STATE.STATS
+side_panel_message = ""
 
 antal_fiendestäder = 1
 städer = [Stad(False),Stad(True), Stad(True)]
+stads_namn = ["Umeå", "Karlskrona", "Moskva"]
 
 spelare_pengar = 100
 fiende_pengar = 100
@@ -110,11 +113,20 @@ def side_panel(line):
     if side_panel_state == SIDE_PANEL_STATE.NOTIFICATION:
         match line:
             case 0: return f"|               "
-            case 1: return f"|   TEXT HERE   "
+            case 1: return f"|   {side_panel_message}   "
             case 2: return f"|               "
             case 3: return f"|               "
-            case 4: return f"|               "
+            case 4: return f"|   Press d for stats  "
             case 5: return f"|               "
+            case 6: return f"|               "
+    elif side_panel_state == SIDE_PANEL_STATE.STATS:
+        match line:
+            case 0: return f"| Money: {spelare_pengar} "
+            case 1: return f"| Attack Power: {spelare_attackstyrka}     "
+            case 2: return f"|               "
+            case 3: return f"| Enter d to return here  "
+            case 4: return f"| Try writing 'w' or 's'!"
+            case 5: return f"|   '(d first)'       "
             case 6: return f"|               "
 
     elif side_panel_state != SIDE_PANEL_STATE.IDLE:
@@ -132,7 +144,7 @@ def side_panel(line):
             case 0: return f"|                "
             case 1: return f"|   {enemie_last_action}             "
             case 2: return f"|                "
-            case 3: return f"|                "
+            case 3: return f"|   Your turn!     "
             case 4: return f"|                "
             case 5: return f"|               |"
             case 6: return f"|               |"
@@ -149,15 +161,20 @@ def show_scene():
 ''')
 
 def notify(message,t):
-    global side_panel_state
+    global side_panel_state, side_panel_message
     print("\033c",end="")
     last_state = side_panel_state
     side_panel_state = SIDE_PANEL_STATE.NOTIFICATION
+    side_panel_message = message
     show_scene()
     time.sleep(t)
     side_panel_state = last_state
     show_scene()
-def show_effect(message):
+def show_effect(message, city_i, effect):
+    global side_panel_state, side_panel_message
+    last_state = side_panel_state
+    side_panel_state = SIDE_PANEL_STATE.NOTIFICATION
+    side_panel_message = message
     text = f'''
                         {side_panel(0)}
     {s(0)}              {side_panel(1)}
@@ -170,19 +187,21 @@ def show_effect(message):
 
     clear_effects(text)
 
+    match city_i:
+        case 0: effects_2D[0][4] = effect
+        case 1: effects_2D[2][16] = effect
+        case 2: effects_2D[3][14] = effect
+
     print("\033c",end="")
-
-    for i in range(20):
-        print("\033c",end="")
-        effects_2D[3][14] = [2,1]
-        for z in range(3):
-            print(handle_effects(text))
-            time.sleep(0.1)
-            print("\033c",end="")
-
-        clear_effects(text)
+    for z in range(3):
         print(handle_effects(text))
-        time.sleep(1)
+        time.sleep(0.1)
+        print("\033c",end="")
+
+    clear_effects(text)
+    print(handle_effects(text))
+    time.sleep(1)
+    side_panel_state = last_state
 
 
 
@@ -271,7 +290,6 @@ def handle_effect(game_scene):
 
 def handle_input():
     global selected_city, selected_action, side_panel_state
-    print(selected_action)
     command = input("").lower()
 
     match command:
@@ -285,10 +303,17 @@ def handle_input():
                 selected_city +=1
             else:
                 selected_action +=1
+        case "d":
+            if side_panel_state == SIDE_PANEL_STATE.IDLE:
+                side_panel_state = SIDE_PANEL_STATE.STATS
+            elif side_panel_state == SIDE_PANEL_STATE.STATS:
+                side_panel_state = SIDE_PANEL_STATE.IDLE
 
         case "":
             if side_panel_state == SIDE_PANEL_STATE.IDLE:
                 side_panel_state = SIDE_PANEL_STATE.SELECTION
+            elif side_panel_state == SIDE_PANEL_STATE.STATS:
+                pass
             else:
                 if panel_option(selected_action) == "RETURN":
                     side_panel_state = SIDE_PANEL_STATE.IDLE
@@ -331,6 +356,7 @@ def handle_command(target_city:int, command:str):
             städer[target_city].hp -= spelare_attackstyrka
             if städer[target_city].hp <= 0:
                 städer[target_city].stads_typ = STADS_TYPER.RUIN
+            show_effect("You attacked!", target_city, [2,1])
         case "ENEMIE_ATTACK":
             städer[target_city].hp -= fiende_attackstyrka
             if städer[target_city].hp <= 0:
@@ -356,7 +382,9 @@ def enemie_logic_MK1():
 
     else: #Spelarstad
         handle_command(target_city, "ENEMIE_ATTACK")
-        enemie_last_action = f"city {target_city+1}, ATTACKED"
+        enemie_last_action = f"{stads_namn[target_city]}, ATTACKED"
+        show_effect(enemie_last_action, target_city,[2,1])
+
         
 
     print(target_city)
@@ -391,7 +419,7 @@ def next_game_stage():
         game_stage = GAME_STAGES.UPKEEP
 
     elif game_stage == GAME_STAGES.UPKEEP:
-        notify("jfs",1)
+        notify("Your stats have been updated",2)
 
         for stad_i in range(antal_fiendestäder, len(städer)):
             if städer[stad_i].stads_typ == STADS_TYPER.MORTAR:
@@ -412,12 +440,11 @@ while True:
     elif game_stage == GAME_STAGES.ENEMIE_TURN:
         enemie_logic_MK1()
         next_game_stage()
-        show_effect("hej")
 
 
 
     elif game_stage == GAME_STAGES.UPKEEP:
-        notify("jfs",1)
+        notify("Your stats have been updated",2)
         next_game_stage()
 
     elif game_stage == GAME_STAGES.PLAYER_LOSS:

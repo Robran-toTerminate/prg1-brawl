@@ -43,3 +43,15 @@ Kan inte assigna saker till sista raden, tror inte att det är ett problem
 
 26 NOV
 test_2D gör något problem som jag inte riktigt förstår, jag tror att jag har något logikfel någonstans. Därför tänker jag skriva om den från grunden med en bättre metod.
+
+8 DEC
+Den visar ingen text när spelaren attackerar
+Jag fixade genom att lägga till en variabel för text som ska visas
+Jag hade bara glömt göra det innan
+
+Nu visas inte vilken stad som är vald
+Jag ser att jag fortfarande kan välja städer, bara att jag inte kan se dem. Jag insåg genom att studera varablerna under körning att sidopanelen aldrig övergick till rätt stadie efter attacken, så jag la till det.
+Jag hade kommit ihåg att göra det här i den andra funktionen (notify) men inte i den här.
+
+
+Kan välja option i stats-menyn
