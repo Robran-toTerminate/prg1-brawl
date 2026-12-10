@@ -2,8 +2,24 @@ import random
 import time
 import math
 
-DISPLAY_WIDTH = 100
+DISPLAY_WIDTH = 200
 DISPLAY_HEIGHT = 50
+
+color_grid = [
+    [], #Denna är bara en buffer, används ej
+    [1],
+    [],
+    [],
+    [0]]
+class COLORS(): 
+    NONE = '\033[0m'
+    NONE_I = 0
+
+    RED = '\033[91m'
+    RED_I = 1
+
+colormode = False
+
 
 class GAME_STAGES():
     PLAYER_TURN = 0
@@ -38,7 +54,7 @@ side_panel_message = ""
 
 antal_fiendestäder = 1
 städer = [Stad(False),Stad(True), Stad(True)]
-stads_namn = ["Umeå", "Karlskrona", "Moskva"]
+stads_namn = ["FIENDESTAD", "Karlskrona", "Moskva"]
 
 spelare_pengar = 100
 fiende_pengar = 100
@@ -50,7 +66,7 @@ fiende_attackstyrka = 1
 selected_city = 0
 selected_action = 0
 
-sp_friendly_actions = ["BUILD", "PROPAGANDA", "RETURN"]
+sp_friendly_actions = ["BUILD", "PROPAGANDA","RENAME", "RETURN"]
 sp_enemie_actions   = ["ATTACK", "SPY", "RETURN"]
 
 build_options = ["BUILD FACTORY", "BUILD MORTAR", "RETURN"]
@@ -131,13 +147,13 @@ def side_panel(line):
 
     elif side_panel_state != SIDE_PANEL_STATE.IDLE:
         match line:
-            case 0: return f"|  HP: {s_hp()} "
+            case 0: return f"|  {stads_namn[selected_city]}     "
             case 1: return f"|               "
             case 2: return f"|{p_o(0)}        "
             case 3: return f"|{p_o(1)}        "
             case 4: return f"|{p_o(2)}        "
-            case 5: return f"|               |"
-            case 6: return f"|               |"
+            case 5: return f"|{p_o(3)}        "
+            case 6: return f"|  HP: {s_hp()} "
 
     else:
         match line:
@@ -146,19 +162,22 @@ def side_panel(line):
             case 2: return f"|                "
             case 3: return f"|   Your turn!     "
             case 4: return f"|                "
-            case 5: return f"|               |"
-            case 6: return f"|               |"
+            case 5: return f"|                "
+            case 6: return f"|                "
 def show_scene():
     #Anledningen till att det görs på det här viset är att städerna aldrig rör sig, 
     #och det här ger mig möjlighet att designa ett spelets utseende enkelt, 
     #+ att städerna inte är placerade på en grid, det är lite huller om buller
-    print(f'''
+    print(colorize(f'''
                         {side_panel(0)}
-    {s(0)}              {side_panel(1)}
-                {s(1)}  {side_panel(2)}
-             {s(2)}     {side_panel(3)}
+    {s(0)} /            {side_panel(1)}
+          /     {s(1)}  {side_panel(2)}
+         /   {s(2)}     {side_panel(3)}
                         {side_panel(4)}
-''')
+                        {side_panel(5)}
+                        {side_panel(6)}
+
+'''))
 
 def notify(message,t):
     global side_panel_state, side_panel_message
@@ -194,12 +213,12 @@ def show_effect(message, city_i, effect):
 
     print("\033c",end="")
     for z in range(3):
-        print(handle_effects(text))
+        print(colorize(handle_effects(text)))
         time.sleep(0.1)
         print("\033c",end="")
 
     clear_effects(text)
-    print(handle_effects(text))
+    print(colorize(handle_effects(text)))
     time.sleep(1)
     side_panel_state = last_state
 
@@ -244,7 +263,7 @@ def handle_effects(text):
 
         output += "\n"
 
-        for x in range(len(effects_2D[y])):
+        for x in range(len(effects_2D[y])):            
             if type(effects_2D[y][x]) == int:
                 match effects_2D[y][x]:
                     case 1: output += " "
@@ -276,6 +295,39 @@ def handle_effects(text):
             if type(effects_2D[y][x]) == list:
                 effects_2D[y][x][0] = math.floor(effects_2D[y][x][0])
 
+    return output
+
+def colorize(text):
+    if not colormode:
+        return text
+
+
+    output = ""
+    output += COLORS.NONE
+    last_color = 0
+
+
+    y = 0
+    x = 0
+    for char in text:
+        if y < len(color_grid) and x < len(color_grid[y]) and color_grid[y][x] != last_color:
+            match color_grid[y][x]:
+                case COLORS.NONE_I:
+                    last_color = COLORS.NONE_I
+                    output+= COLORS.NONE
+
+                case COLORS.RED_I:
+                    last_color = COLORS.RED_I
+                    output+= COLORS.RED
+        output += char
+        x += 1
+        if char == "\n":
+            x = 0
+            y+= 1
+        
+
+
+    
     return output
 
 #--
@@ -332,13 +384,13 @@ def handle_input():
         selected_city = len(städer)-1
     elif selected_city < 0:
         selected_city = 0
-    if selected_action > 2: #3 actions minus 1
+    if selected_action > 3: #4 actions minus 1
         selected_action = 2
     elif selected_action < 0:
         selected_action = 0            
 def handle_command(target_city:int, command:str):
     global spelare_attackstyrka, spelare_attackstyrka, fiende_attackstyrka, spelare_pengar
-    print(target_city, command)
+    print(stads_namn[target_city], command)
 
     #Build commands
     match command:
@@ -350,6 +402,10 @@ def handle_command(target_city:int, command:str):
         case "PROPAGANDA":
             spelare_attackstyrka *= 1.2
             spelare_pengar *= 1.2
+        case "RENAME":
+            new_name = input("New name: ")
+            stads_namn[target_city] = new_name
+            return
 
 
         case "ATTACK":

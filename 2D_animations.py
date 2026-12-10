@@ -25,6 +25,14 @@ print(text_2D)
 effects_2D = []
 width = 8+1
 
+color_grid = [[0],[],[0,0,0,0],[0,0,0,1,0],[0,0,1,1,1,0]]
+class COLORS(): 
+    NONE = '\033[0m'
+    NONE_I = 0
+
+    RED = '\033[91m'
+    RED_I = 1
+
 
 def clean_text(text):
     output = ""
@@ -49,11 +57,14 @@ def clean_text(text):
 
 def handle_effects(text):
     output = ""
+
+        
     for y in range(len(effects_2D)):
 
         output += "\n"
 
         for x in range(len(effects_2D[y])):
+
             if type(effects_2D[y][x]) == int:
                 match effects_2D[y][x]:
                     case 1: output += " "
@@ -85,6 +96,7 @@ def handle_effects(text):
             if type(effects_2D[y][x]) == list:
                 effects_2D[y][x][0] = math.floor(effects_2D[y][x][0])
 
+    output += ""
     return output
 
 def clear_effects(text):
@@ -99,6 +111,29 @@ def clear_effects(text):
             effects_2D[y-1].append(0)
     effects_2D.pop(-1)
 
+def colorize(text):
+    output = ""
+    output += COLORS.NONE
+    last_color = 0
+
+        
+    for y in range(len(effects_2D)): #Använder effects grid för att det alltid finns motsvarande karaktär i texten
+
+        output += "\n"
+
+        for x in range(len(effects_2D[y])):
+            if y < len(color_grid) and x < len(color_grid[y]) and color_grid[y][x] != last_color:
+                match color_grid[y][x]:
+                    case COLORS.NONE_I:
+                        last_color = COLORS.NONE_I
+                        output+= COLORS.NONE
+
+                    case COLORS.RED_I:
+                        last_color = COLORS.RED_I
+                        output+= COLORS.RED
+            output += text[y*width+x+1]
+    return output
+
 
 
 def run(text):
@@ -108,7 +143,7 @@ def run(text):
     for i in range(20):
         effects_2D[2][3] = [2,3]
         for i in range(10):
-            print(handle_effects(text))
+            print(colorize(handle_effects(text)))
             time.sleep(0.1)
 
         clear_effects(text)
@@ -117,3 +152,4 @@ def run(text):
 
 
 run(clean_text(test_text))
+
