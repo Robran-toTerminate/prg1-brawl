@@ -176,10 +176,9 @@ def show_scene():
                         {side_panel(4)}
                         {side_panel(5)}
                         {side_panel(6)}
-
 '''))
 
-def notify(message,t):
+def notify(message,t = 1):
     global side_panel_state, side_panel_message
     print("\033c",end="")
     last_state = side_panel_state
@@ -402,9 +401,11 @@ def handle_command(target_city:int, command:str):
         case "PROPAGANDA":
             spelare_attackstyrka *= 1.2
             spelare_pengar *= 1.2
+            notify("Attackstyrka och pengar ökades", 2)
         case "RENAME":
             new_name = input("New name: ")
             stads_namn[target_city] = new_name
+            notify(new_name + " has been renamed!", 2)
             return
 
 
@@ -475,7 +476,7 @@ def next_game_stage():
         game_stage = GAME_STAGES.UPKEEP
 
     elif game_stage == GAME_STAGES.UPKEEP:
-        notify("Your stats have been updated",2)
+        #notify("Your stats have been updated",2)
 
         for stad_i in range(antal_fiendestäder, len(städer)):
             if städer[stad_i].stads_typ == STADS_TYPER.MORTAR:
@@ -505,7 +506,10 @@ while True:
 
     elif game_stage == GAME_STAGES.PLAYER_LOSS:
         print("YOU LOST")
-        quit()
+        break
     elif game_stage == GAME_STAGES.PLAYER_WIN:
         print("YOU WON")
-        quit()
+        break
+
+time.sleep(5)
+print("hej") #Denna line är skriven av Valdemar

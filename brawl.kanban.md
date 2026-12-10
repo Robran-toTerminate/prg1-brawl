@@ -49,10 +49,6 @@ Om tid finns: Lägg till så att varje gång en karaktär ändras att den går g
 <!-- id: task-1794910418621-96 -->
 Och massvis med övriga förklarande texter via notify() metoden
 
-#### FÄRGER läggs till
-<!-- id: task-1796897107413-114 -->
-Via nån terminalmagi
-
 ## Done
 
 #### Forka repot
@@ -90,6 +86,10 @@ Jag inser genom att spela att det är svårt att se vad fienden har gjort, därf
 
 #### Städer har namn
 <!-- id: task-1796727926598-51 -->
+
+#### FÄRGER läggs till
+<!-- id: task-1796897107413-114 -->
+Via nån terminalmagi
 
 #### Förlust, eller inte
 <!-- id: task-1793874647869-197 -->
