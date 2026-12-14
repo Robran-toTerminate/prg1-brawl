@@ -55,3 +55,13 @@ Jag hade kommit ihåg att göra det här i den andra funktionen (notify) men int
 
 
 Kan välja option i stats-menyn
+
+
+
+14 DEC
+Ibland så visas två mappar samtidigt, borde inte kunna ske
+Rättelse: Mappen är uppdelad med mellanrum mellan varje line
+
+Det var ett helvete att debugga men nu vet jag att det är handle_effect() som dubblar upp \n
+
+Löste det genom att gå genom line by line tills det scenario där de dubblade n:en lades till och satte in en if-sats som stoppade det

@@ -2,8 +2,8 @@ import random
 import time
 import math
 
-DISPLAY_WIDTH = 200
-DISPLAY_HEIGHT = 50
+DISPLAY_WIDTH = 100
+DISPLAY_HEIGHT = 10
 
 color_grid = [
     [],
@@ -33,7 +33,7 @@ class COLORS():
     GREEN_I = 3
 
 
-colormode = True
+colormode = False
 
 
 class GAME_STAGES():
@@ -84,7 +84,7 @@ selected_action = 0
 sp_friendly_actions = ["BUILD", "PROPAGANDA","RENAME", "RETURN"]
 sp_enemie_actions   = ["ATTACK", "SPY", "RETURN"]
 
-build_options = ["BUILD FACTORY", "BUILD MORTAR", "RETURN"]
+build_options = ["BUILD BUNKERS", "BUILD MORTAR", "RETURN"]
 
 
 enemie_last_action = ""
@@ -185,6 +185,8 @@ def show_scene():
     #Anledningen till att det görs på det här viset är att städerna aldrig rör sig, 
     #och det här ger mig möjlighet att designa ett spelets utseende enkelt, 
     #+ att städerna inte är placerade på en grid, det är lite huller om buller
+    print("\033c",end="")
+
     print(colorize(f'''
                             /               {side_panel(0)}
      {s(0)}              ███    {s(3)} █    {side_panel(1)}
@@ -212,13 +214,17 @@ def show_effect(message, city_i, effect):
     last_state = side_panel_state
     side_panel_state = SIDE_PANEL_STATE.NOTIFICATION
     side_panel_message = message
-    text = f'''
-                        {side_panel(0)}
-    {s(0)}              {side_panel(1)}
-                {s(1)}  {side_panel(2)}
-             {s(2)}     {side_panel(3)}
-                        {side_panel(4)}
-'''
+    text = (f'''
+                            /               {side_panel(0)}
+     {s(0)}              ███    {s(3)} █    {side_panel(1)}
+               {s(2)}   ███ █      ██ █     {side_panel(2)}
+    █                  ██    █              {side_panel(3)}
+    █  {s(1)}        ██                     {side_panel(4)}
+   █                █  █     {s(4)}         {side_panel(5)}
+             ██  ███               # #      {side_panel(6)}
+                ██   {s(5)}       ###       {side_panel(7)}
+               █                            {side_panel(8)}
+''')
     text = clean_text(text)
 
 
@@ -228,10 +234,12 @@ def show_effect(message, city_i, effect):
         case 0: effects_2D[0][4] = effect
         case 1: effects_2D[2][16] = effect
         case 2: effects_2D[3][14] = effect
+        case _: effects_2D[3][14] = effect
 
     print("\033c",end="")
     for z in range(3):
-        print(colorize(handle_effects(text)))
+        handled = handle_effects(text)
+        print(colorize(handled))
         time.sleep(0.1)
         print("\033c",end="")
 
@@ -252,7 +260,7 @@ def clean_text(text):
     line_width = 0
     for char in text:
         line_width += 1
-        print(char, " wd", line_width)
+        #print(char, " wd", line_width)
         if char == "\n":
 
             if line_width != width:
@@ -278,14 +286,18 @@ def clear_effects(text):
 def handle_effects(text):
     output = ""
     for y in range(len(effects_2D)):
-
         output += "\n"
+
 
         for x in range(len(effects_2D[y])):            
             if type(effects_2D[y][x]) == int:
                 match effects_2D[y][x]:
                     case 1: output += " "
-                    case _: output += text[y*width+x+1]
+                    case _: 
+                        if text[y*width+x+1] != "\n":
+                            output += text[y*width+x+1]
+                        else:
+                            output += ""
 
             elif type(effects_2D[y][x]) == list:
                 match effects_2D[y][x][0]: #Reserve the spots
@@ -370,7 +382,11 @@ def handle_input():
     global selected_city, selected_action, side_panel_state
     command = input("").lower()
 
+    if side_panel_state == SIDE_PANEL_STATE.STATS:
+        side_panel_state = SIDE_PANEL_STATE.IDLE
+
     match command:
+        
         case "w":
             if side_panel_state == SIDE_PANEL_STATE.IDLE:
                 selected_city -=1
@@ -384,8 +400,6 @@ def handle_input():
         case "d":
             if side_panel_state == SIDE_PANEL_STATE.IDLE:
                 side_panel_state = SIDE_PANEL_STATE.STATS
-            elif side_panel_state == SIDE_PANEL_STATE.STATS:
-                side_panel_state = SIDE_PANEL_STATE.IDLE
 
         case "":
             if side_panel_state == SIDE_PANEL_STATE.IDLE:
@@ -405,30 +419,37 @@ def handle_input():
                         selected_action = 0
         case "d":
             enemie_logic_MK1()
+    
 
     if selected_city > len(städer)-1:
-        selected_city = len(städer)-1
-    elif selected_city < 0:
         selected_city = 0
+    elif selected_city < 0:
+        selected_city = len(städer)-1
+
     if selected_action > 3: #4 actions minus 1
-        selected_action = 2
+        selected_action = 0
     elif selected_action < 0:
-        selected_action = 0            
+        selected_action = 2            
 def handle_command(target_city:int, command:str):
     global spelare_attackstyrka, spelare_attackstyrka, fiende_attackstyrka, spelare_pengar
     print(stads_namn[target_city], command)
 
+    if städer[target_city].hp <= 0:
+        notify("Det här är en ruin, du kan inte göra något här", 1.5)
+        return
+
     #Build commands
     match command:
-        case "BUILD FACTORY":
-            städer[target_city].stads_typ = STADS_TYPER.FABRIK
+        case "BUILD BUNKERS":
+            städer[target_city].hp += 4
+            notify("Dina bunkrar ökade stadens hp, nu: "+ str(städer[target_city].hp)+ "hp",2)
         case "BUILD MORTAR":
             städer[target_city].stads_typ = STADS_TYPER.MORTAR
 
         case "PROPAGANDA":
             spelare_attackstyrka *= 1.2
             spelare_pengar *= 1.2
-            notify("Attackstyrka och pengar ökades", 2)
+            notify("Attackstyrka ökades med 20%", 2)
         case "RENAME":
             new_name = input("New name: ")
             stads_namn[target_city] = new_name
@@ -445,9 +466,19 @@ def handle_command(target_city:int, command:str):
             städer[target_city].hp -= fiende_attackstyrka
             if städer[target_city].hp <= 0:
                 städer[target_city].stads_typ = STADS_TYPER.RUIN
+            show_effect(enemie_last_action, target_city,[2,1])
+
 
         case "SPY":
             städer[target_city].visas = True
+
+        case "":
+            match random.randint(0,1): #Lite flavour text om man lyckas hitta secret 4de option
+                case 0:
+                    notify("Stadens invånare hatar dig", 3)
+                case 1:
+                    notify("Staden är vacker, synd att den är fiendens", 3)
+            return
 
     next_game_stage()
         
@@ -462,12 +493,11 @@ def enemie_logic_MK1():
         if städer[target_city].stads_typ != STADS_TYPER.TOM:
             target_city = random.randint(antal_fiendestäder, len(städer)-1)
         else:
-            handle_command(target_city, random.choice(["BUILD FACTORY","BUILD MORTAR"]))
+            handle_command(target_city, random.choice(["BUILD BUNKERS","BUILD MORTAR"]))
 
     else: #Spelarstad
-        handle_command(target_city, "ENEMIE_ATTACK")
         enemie_last_action = f"{stads_namn[target_city]}, ATTACKED"
-        show_effect(enemie_last_action, target_city,[2,1])
+        handle_command(target_city, "ENEMIE_ATTACK")
 
         
 
@@ -514,6 +544,47 @@ def next_game_stage():
         #Fiende upkeep
 
         game_stage = GAME_STAGES.PLAYER_TURN
+
+
+print("\033c",end="")
+
+print(colorize(f'''
+                                            |
+                C O U N T R Y               |
+                - B R A W L -               |
+                                            |
+                                            |
+                                            |
+            DESTROY THEIR CITIES            |
+           MORTARS INCREASE DAMAGE          |
+                                            |
+'''))
+
+z = input()
+
+while True:
+    print("\033c",end="")
+    print(colorize(f'''
+                                            |
+                C O U N T R Y               |
+                - B R A W L -               |
+                                            |
+                                            |
+                                            |
+             Write 1 for HD mode            |
+              Otherwise write 2             |
+                                            |
+    '''))
+
+    z = input()
+    if z == "1":
+        colormode = True
+        break
+    elif z == "2":
+        break
+
+
+
 
 
 while True:
