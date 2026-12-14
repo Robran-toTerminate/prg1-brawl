@@ -6,8 +6,16 @@ DISPLAY_WIDTH = 200
 DISPLAY_HEIGHT = 50
 
 color_grid = [
+    [],
     [], #Denna är bara en buffer, används ej
-    [1],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,2,2,2,2,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,2,2,2,2,0],
+    [2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0],
+    [2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0],
+    [2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,0],
+    [0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,0],
+    [0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,0],
+    [0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,0],
     [],
     [],
     [0]]
@@ -18,7 +26,14 @@ class COLORS():
     RED = '\033[91m'
     RED_I = 1
 
-colormode = False
+    BLUE = '\033[34m'
+    BLUE_I = 2
+
+    GREEN = '\033[32m'
+    GREEN_I = 3
+
+
+colormode = True
 
 
 class GAME_STAGES():
@@ -52,9 +67,9 @@ class SIDE_PANEL_STATE():
 side_panel_state = SIDE_PANEL_STATE.STATS
 side_panel_message = ""
 
-antal_fiendestäder = 1
-städer = [Stad(False),Stad(True), Stad(True)]
-stads_namn = ["FIENDESTAD", "Karlskrona", "Moskva"]
+antal_fiendestäder = 3
+städer = [Stad(False),Stad(False), Stad(False), Stad(True), Stad(True), Stad(True)]
+stads_namn = ["FIENDESTAD","FIENDESTAD","FIENDESTAD", "Karlskrona", "Moskva", "annan stad"]
 
 spelare_pengar = 100
 fiende_pengar = 100
@@ -134,7 +149,7 @@ def side_panel(line):
             case 3: return f"|               "
             case 4: return f"|   Press d for stats  "
             case 5: return f"|               "
-            case 6: return f"|               "
+            case _: return f"|               "
     elif side_panel_state == SIDE_PANEL_STATE.STATS:
         match line:
             case 0: return f"| Money: {spelare_pengar} "
@@ -143,7 +158,7 @@ def side_panel(line):
             case 3: return f"| Enter d to return here  "
             case 4: return f"| Try writing 'w' or 's'!"
             case 5: return f"|   '(d first)'       "
-            case 6: return f"|               "
+            case _: return f"|               "
 
     elif side_panel_state != SIDE_PANEL_STATE.IDLE:
         match line:
@@ -154,6 +169,8 @@ def side_panel(line):
             case 4: return f"|{p_o(2)}        "
             case 5: return f"|{p_o(3)}        "
             case 6: return f"|  HP: {s_hp()} "
+            case 6: return f"|  HP: {s_hp()} "
+            case _: return f"|               "
 
     else:
         match line:
@@ -163,19 +180,21 @@ def side_panel(line):
             case 3: return f"|   Your turn!     "
             case 4: return f"|                "
             case 5: return f"|                "
-            case 6: return f"|                "
+            case _: return f"|                "
 def show_scene():
     #Anledningen till att det görs på det här viset är att städerna aldrig rör sig, 
     #och det här ger mig möjlighet att designa ett spelets utseende enkelt, 
     #+ att städerna inte är placerade på en grid, det är lite huller om buller
     print(colorize(f'''
-                        {side_panel(0)}
-    {s(0)} /            {side_panel(1)}
-          /     {s(1)}  {side_panel(2)}
-         /   {s(2)}     {side_panel(3)}
-                        {side_panel(4)}
-                        {side_panel(5)}
-                        {side_panel(6)}
+                            /               {side_panel(0)}
+     {s(0)}              ███    {s(3)} █    {side_panel(1)}
+               {s(2)}   ███ █      ██ █     {side_panel(2)}
+    █                  ██    █              {side_panel(3)}
+    █  {s(1)}        ██                     {side_panel(4)}
+   █                █  █     {s(4)}         {side_panel(5)}
+             ██  ███               # #      {side_panel(6)}
+                ██   {s(5)}       ###       {side_panel(7)}
+               █                            {side_panel(8)}
 '''))
 
 def notify(message,t = 1):
@@ -318,6 +337,14 @@ def colorize(text):
                 case COLORS.RED_I:
                     last_color = COLORS.RED_I
                     output+= COLORS.RED
+
+                case COLORS.BLUE_I:
+                    last_color = COLORS.BLUE_I
+                    output+= COLORS.BLUE
+
+                case COLORS.GREEN_I:
+                    last_color = COLORS.GREEN_I
+                    output+= COLORS.GREEN
         output += char
         x += 1
         if char == "\n":
@@ -513,3 +540,5 @@ while True:
 
 time.sleep(5)
 print("hej") #Denna line är skriven av Valdemar
+#Theo är credit till valdemars credit
+

@@ -27,6 +27,14 @@ spelaren väljer varje tur, minst två alternativ som du hittar på. Kraschsäke
 se exemplen i readme.md, eller hitta på ett eget syfte
 <!-- priority: high -->
 
+#### Ändra så att det är enklare att förstå w och s
+<!-- id: task-1797239113397-60 -->
+gör så att den loopar från första till sista staden och att stats kan exitas med vilken knapp som helst
+
+#### Cool transitions
+<!-- id: task-1794308094722-273 -->
+Om tid finns: Lägg till så att varje gång en karaktär ändras att den går genom ett stadie av nonsens för att det ska se coolare ut. Lite static effekt typ
+
 ## In Progress
 
 #### Planera och skriv dina kort
@@ -41,13 +49,12 @@ rubrikerna längst ner i readme.md. faser.md fylls i längs vägen och blir klar
 <!-- priority: high -->
 <!-- source: faser.md:1 -->
 
-#### Cool transitions
-<!-- id: task-1794308094722-273 -->
-Om tid finns: Lägg till så att varje gång en karaktär ändras att den går genom ett stadie av nonsens för att det ska se coolare ut. Lite static effekt typ
-
 #### Lägg till tutorial text
 <!-- id: task-1794910418621-96 -->
 Och massvis med övriga förklarande texter via notify() metoden
+
+#### Lägg till bättre visuals
+<!-- id: task-1797239126196-124 -->
 
 ## Done
 
