@@ -2,20 +2,21 @@ import random
 import time
 import math
 
+
 DISPLAY_WIDTH = 100
 DISPLAY_HEIGHT = 10
 
 color_grid = [
-    [],
     [], #Denna är bara en buffer, används ej
-    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,2,2,2,2,0],
+    [3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0],
+    [0,0,0,0,0,0,0,0,0,0,0,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,2,2,2,2,0],
     [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,2,2,2,2,0],
     [2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0],
-    [2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0],
-    [2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,0],
+    [2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,0],
+    [2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,0],
     [0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,0],
-    [0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,0],
-    [0,0,0,0,0,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,0],
+    [3,3,3,3,3,0,0,2,2,2,2,2,2,2,2,2,2,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,3,0],
+    [3,3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,0],
     [],
     [],
     [0]]
@@ -68,8 +69,8 @@ side_panel_state = SIDE_PANEL_STATE.STATS
 side_panel_message = ""
 
 antal_fiendestäder = 3
-städer = [Stad(False),Stad(False), Stad(False), Stad(True), Stad(True), Stad(True)]
-stads_namn = ["FIENDESTAD","FIENDESTAD","FIENDESTAD", "Karlskrona", "Moskva", "annan stad"]
+städer = [Stad(True),Stad(True), Stad(True), Stad(True), Stad(True), Stad(True)]
+stads_namn = ["FIENDESTAD","FIENDESTAD","FIENDESTAD", "Helsingfors", "Umeå", "Lycksele"]
 
 spelare_pengar = 100
 fiende_pengar = 100
@@ -88,6 +89,8 @@ build_options = ["BUILD BUNKERS", "BUILD MORTAR", "RETURN"]
 
 
 enemie_last_action = ""
+
+enemie_ai_version = 2
 
 def get_city_ascii(stad): #Byt ut mot asciin
     if stad.visas != True:
@@ -152,12 +155,13 @@ def side_panel(line):
             case _: return f"|               "
     elif side_panel_state == SIDE_PANEL_STATE.STATS:
         match line:
-            case 0: return f"| Money: {spelare_pengar} "
-            case 1: return f"| Attack Power: {spelare_attackstyrka}     "
-            case 2: return f"|               "
-            case 3: return f"| Enter d to return here  "
-            case 4: return f"| Try writing 'w' or 's'!"
-            case 5: return f"|   '(d first)'       "
+            case 0: return f"|   - DESTROY their cities - "
+            case 2: return f"| Attack Power: {spelare_attackstyrka}     "
+            case 3: return f"|               "
+            case 4: return f"|               "
+            case 5: return f"| Enter d to return here  "
+            case 6: return f"| Try writing 'w' or 's'!"
+            case 7: return f"|          "
             case _: return f"|               "
 
     elif side_panel_state != SIDE_PANEL_STATE.IDLE:
@@ -188,15 +192,15 @@ def show_scene():
     print("\033c",end="")
 
     print(colorize(f'''
-                            /               {side_panel(0)}
-     {s(0)}              ███    {s(3)} █    {side_panel(1)}
+            #"###           /               {side_panel(0)}
+     {s(0)}   #"         ███    {s(3)} █    {side_panel(1)}
                {s(2)}   ███ █      ██ █     {side_panel(2)}
     █                  ██    █              {side_panel(3)}
     █  {s(1)}        ██                     {side_panel(4)}
    █                █  █     {s(4)}         {side_panel(5)}
              ██  ███               # #      {side_panel(6)}
-                ██   {s(5)}       ###       {side_panel(7)}
-               █                            {side_panel(8)}
+  # #           ██   {s(5)}       ###"      {side_panel(7)}
+ #"###         █                            {side_panel(8)}
 '''))
 
 def notify(message,t = 1):
@@ -215,15 +219,15 @@ def show_effect(message, city_i, effect):
     side_panel_state = SIDE_PANEL_STATE.NOTIFICATION
     side_panel_message = message
     text = (f'''
-                            /               {side_panel(0)}
-     {s(0)}              ███    {s(3)} █    {side_panel(1)}
+            #"###           /               {side_panel(0)}
+     {s(0)}   #"         ███    {s(3)} █    {side_panel(1)}
                {s(2)}   ███ █      ██ █     {side_panel(2)}
     █                  ██    █              {side_panel(3)}
     █  {s(1)}        ██                     {side_panel(4)}
    █                █  █     {s(4)}         {side_panel(5)}
              ██  ███               # #      {side_panel(6)}
-                ██   {s(5)}       ###       {side_panel(7)}
-               █                            {side_panel(8)}
+  # #           ██   {s(5)}       ###"      {side_panel(7)}
+ #"###         █                            {side_panel(8)}
 ''')
     text = clean_text(text)
 
@@ -253,7 +257,7 @@ def show_effect(message, city_i, effect):
 
 #Effects
 effects_2D = []
-width = 70+1
+width = 100+1
 
 def clean_text(text):
     output = ""
@@ -357,11 +361,16 @@ def colorize(text):
                 case COLORS.GREEN_I:
                     last_color = COLORS.GREEN_I
                     output+= COLORS.GREEN
+        if char == "X" or char == "x":
+            last_color = COLORS.RED_I
+            output+= COLORS.RED
+
         output += char
         x += 1
         if char == "\n":
             x = 0
             y+= 1
+        
         
 
 
@@ -430,8 +439,8 @@ def handle_input():
         selected_action = 0
     elif selected_action < 0:
         selected_action = 2            
-def handle_command(target_city:int, command:str):
-    global spelare_attackstyrka, spelare_attackstyrka, fiende_attackstyrka, spelare_pengar
+def handle_command(target_city:int, command:str, enemie_move = False):
+    global spelare_attackstyrka, fiende_attackstyrka, spelare_pengar
     print(stads_namn[target_city], command)
 
     if städer[target_city].hp <= 0:
@@ -441,8 +450,11 @@ def handle_command(target_city:int, command:str):
     #Build commands
     match command:
         case "BUILD BUNKERS":
-            städer[target_city].hp += 4
-            notify("Dina bunkrar ökade stadens hp, nu: "+ str(städer[target_city].hp)+ "hp",2)
+            städer[target_city].hp += random.randint(2,4)
+            if enemie_move == False:
+                notify("Dina bunkrar ökade stadens hp, nu: "+ str(städer[target_city].hp)+ "hp",2)
+            else:
+                notify(enemie_last_action)
         case "BUILD MORTAR":
             städer[target_city].stads_typ = STADS_TYPER.MORTAR
 
@@ -452,8 +464,11 @@ def handle_command(target_city:int, command:str):
             notify("Attackstyrka ökades med 20%", 2)
         case "RENAME":
             new_name = input("New name: ")
-            stads_namn[target_city] = new_name
-            notify(new_name + " has been renamed!", 2)
+            if len(new_name) <= 30:
+                stads_namn[target_city] = new_name
+                notify(new_name + " has been renamed!", 2)
+            else:
+                notify("Name too long, max 30 characters")
             return
 
 
@@ -493,7 +508,7 @@ def enemie_logic_MK1():
         if städer[target_city].stads_typ != STADS_TYPER.TOM:
             target_city = random.randint(antal_fiendestäder, len(städer)-1)
         else:
-            handle_command(target_city, random.choice(["BUILD BUNKERS","BUILD MORTAR"]))
+            handle_command(target_city, random.choice(["BUILD BUNKERS","BUILD MORTAR"]), True)
 
     else: #Spelarstad
         enemie_last_action = f"{stads_namn[target_city]}, ATTACKED"
@@ -503,12 +518,47 @@ def enemie_logic_MK1():
 
     print(target_city)
     print(städer[target_city].stads_typ)
+def enemie_logic_MK2():
+    global enemie_last_action
+    possible_build_city = NotImplemented
+    for city_i in range(antal_fiendestäder):
+        if städer[city_i].hp < 5 and städer[city_i].hp > 0 or random.randint(0,7) == 0:
+            enemie_last_action = "Enemie reinforced their city"
+            handle_command(city_i, "BUILD BUNKERS", True)
+            return
+        if städer[city_i].stads_typ != STADS_TYPER.MORTAR:
+            possible_build_city = city_i
+
+    if possible_build_city != NotImplemented:
+        if random.randint(0,1) == 1:
+            enemie_last_action = "Enemie worked secretly"
+            handle_command(possible_build_city, "BUILD MORTAR")
+            return
+
+    l = 0
+    while True:
+        l+= 1
+        target_city = random.randint(0,len(städer)-1)
+        if target_city >= antal_fiendestäder and städer[target_city].stads_typ != STADS_TYPER.RUIN:
+            enemie_last_action = f"{stads_namn[target_city]} was ATTACKED"
+            handle_command(target_city, "ENEMIE_ATTACK")
+            return
+
+        if l > 10:
+            break
+
+
+
+
+
+
     
 
 
 
+
 def next_game_stage():
-    global game_stage, spelare_pengar, spelare_attackstyrka
+    global game_stage, spelare_pengar, spelare_attackstyrka, fiende_attackstyrka
     if game_stage == GAME_STAGES.PLAYER_TURN:
         game_stage = GAME_STAGES.ENEMIE_TURN
         for stad_i in range(0, antal_fiendestäder):
@@ -534,12 +584,17 @@ def next_game_stage():
 
     elif game_stage == GAME_STAGES.UPKEEP:
         #notify("Your stats have been updated",2)
+        fiende_attackstyrka = 1
+        spelare_attackstyrka = 1
+        for stad_i in range(antal_fiendestäder):
+            if städer[stad_i].stads_typ == STADS_TYPER.MORTAR:
+                fiende_attackstyrka += 1
+
+
 
         for stad_i in range(antal_fiendestäder, len(städer)):
             if städer[stad_i].stads_typ == STADS_TYPER.MORTAR:
                 spelare_attackstyrka += 1
-            elif städer[stad_i].stads_typ == STADS_TYPER.FABRIK:
-                spelare_pengar += 10
 
         #Fiende upkeep
 
@@ -583,7 +638,27 @@ while True:
     elif z == "2":
         break
 
+while True:
+    print("\033c",end="")
+    print((f'''
+                                            |
+              - C H O O S E  -              |
+                E N E M I E                 |
+                                            |
+                                            |
+                1 : Easy                    |
+                2 : Hard                    |
+                                            |
+                                            |
+    '''))
 
+    z = input()
+    if z == "1":
+        enemie_ai_version = 1
+        break
+    elif z == "2":
+        enemie_ai_version = 2
+        break
 
 
 
@@ -593,7 +668,10 @@ while True:
         show_scene()
         handle_input()
     elif game_stage == GAME_STAGES.ENEMIE_TURN:
-        enemie_logic_MK1()
+        match enemie_ai_version:
+            case 1: enemie_logic_MK1()
+            case 2: enemie_logic_MK2()
+
         next_game_stage()
 
 
@@ -602,14 +680,53 @@ while True:
         notify("Your stats have been updated",2)
         next_game_stage()
 
-    elif game_stage == GAME_STAGES.PLAYER_LOSS:
-        print("YOU LOST")
+    if game_stage == GAME_STAGES.PLAYER_LOSS:
+        print("\033c",end="")
+
+        print((f'''
+                                            |
+               Y O U    L O S T             |
+                                            |
+             You have no more cities        |
+                                            |
+                                            |
+                                            |
+                                            |
+                                            |
+    '''))
         break
     elif game_stage == GAME_STAGES.PLAYER_WIN:
-        print("YOU WON")
+        print("\033c",end="")
+
+        print((f'''
+                                            |
+                Y O U    W O N              |
+                                            |
+            They have no more cities        |
+                                            |
+                                            |
+                CONGRATULATIONS             |
+                                            |
+                                            |
+    '''))
         break
 
 time.sleep(5)
+
+print("\033c",end="")
+
 print("hej") #Denna line är skriven av Valdemar
 #Theo är credit till valdemars credit
+print((f'''
+                                            |
+                C R E D I T S               |
+                                            |
+               Creator : Robin              |
+            Valdemar: var också här         |
+                                            |
+                                            |
+             Thanks for playing!            |
+                                            |
+    '''))
+
 
