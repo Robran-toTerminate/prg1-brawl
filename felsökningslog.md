@@ -65,3 +65,10 @@ Rättelse: Mappen är uppdelad med mellanrum mellan varje line
 Det var ett helvete att debugga men nu vet jag att det är handle_effect() som dubblar upp \n
 
 Löste det genom att gå genom line by line tills det scenario där de dubblade n:en lades till och satte in en if-sats som stoppade det
+
+
+16 DEC
+Attackerna visas inte på rätt ställe.
+Jag visste redan om detta eftersom att jag nyligen har ändrat kartan, därför är städerna på nya ställen
+
+Löst genom att ändra var attackerna visas

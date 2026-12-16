@@ -27,10 +27,6 @@ spelaren väljer varje tur, minst två alternativ som du hittar på. Kraschsäke
 se exemplen i readme.md, eller hitta på ett eget syfte
 <!-- priority: high -->
 
-#### Ändra så att det är enklare att förstå w och s
-<!-- id: task-1797239113397-60 -->
-gör så att den loopar från första till sista staden och att stats kan exitas med vilken knapp som helst
-
 #### Cool transitions
 <!-- id: task-1794308094722-273 -->
 Om tid finns: Lägg till så att varje gång en karaktär ändras att den går genom ett stadie av nonsens för att det ska se coolare ut. Lite static effekt typ
@@ -48,10 +44,6 @@ planering.md: ditt spel, planen och dina kort. Lägg in korten här. Visa lärar
 rubrikerna längst ner i readme.md. faser.md fylls i längs vägen och blir klar sist
 <!-- priority: high -->
 <!-- source: faser.md:1 -->
-
-#### Lägg till tutorial text
-<!-- id: task-1794910418621-96 -->
-Och massvis med övriga förklarande texter via notify() metoden
 
 #### Lägg till bättre visuals
 <!-- id: task-1797239126196-124 -->
@@ -87,6 +79,14 @@ Metod som tar in ett kommando från spelaren (via väljsystemet) och utför det
 <!-- id: task-1793874445518-126 -->
 En simpel fiende som bara gör slumpmässiga actions. Se till att det går att expandera till mer intellegens
 
+#### Lägg till tutorial text
+<!-- id: task-1794910418621-96 -->
+Och massvis med övriga förklarande texter via notify() metoden
+
+#### Ändra så att det är enklare att förstå w och s
+<!-- id: task-1797239113397-60 -->
+gör så att den loopar från första till sista staden och att stats kan exitas med vilken knapp som helst
+
 #### Descriptions av fiendens actions
 <!-- id: task-1794480028165-45 -->
 Jag inser genom att spela att det är svårt att se vad fienden har gjort, därför lägger jag till att i IDLE sidepanel finns en beskrivning av fiendens förra actions
@@ -111,3 +111,8 @@ Skriv in möjliheten att förlora eller vinna baserat på antalet städer som ma
 I början av varje tur, lägg till värden till pengar baserat på ens städer
 - [x] Spelare Upkeep
 - [ ] Fiende Upkeep
+
+#### Gör fienden smartare
+<!-- id: task-1797437151704-198 -->
+Välj mellan den gamla fienden (slumpmässiga drag)
+och den nya

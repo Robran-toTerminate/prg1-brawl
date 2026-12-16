@@ -94,6 +94,9 @@ enemie_ai_version = 2
 
 def get_city_ascii(stad, stad_i = antal_fiendestäder): #Byt ut mot asciin
     if stad.visas != True:
+        if stad.stads_typ == STADS_TYPER.RUIN:
+            return "..."
+        
         return "???"
 
     match stad.stads_typ:
@@ -518,7 +521,7 @@ def enemie_logic_MK1():
 
     else: #Spelarstad
         enemie_last_action = f"{stads_namn[target_city]} was ATTACKED"
-        handle_command(target_city, "ENEMIE_ATTACK")
+        handle_command(target_city, "ENEMIE_ATTACK", True)
 
         
 
