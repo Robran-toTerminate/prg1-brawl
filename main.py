@@ -69,7 +69,7 @@ side_panel_state = SIDE_PANEL_STATE.STATS
 side_panel_message = ""
 
 antal_fiendestäder = 3
-städer = [Stad(True),Stad(True), Stad(True), Stad(True), Stad(True), Stad(True)]
+städer = [Stad(False),Stad(False), Stad(False), Stad(True), Stad(True), Stad(True)]
 stads_namn = ["FIENDESTAD","FIENDESTAD","FIENDESTAD", "Helsingfors", "Umeå", "Lycksele"]
 
 spelare_pengar = 100
@@ -85,28 +85,30 @@ selected_action = 0
 sp_friendly_actions = ["BUILD", "PROPAGANDA","RENAME", "RETURN"]
 sp_enemie_actions   = ["ATTACK", "SPY", "RETURN"]
 
-build_options = ["BUILD BUNKERS", "BUILD MORTAR", "RETURN"]
+build_options = ["BUILD BUNKERS", "BUILD CANNON", "RETURN"]
 
 
 enemie_last_action = ""
 
 enemie_ai_version = 2
 
-def get_city_ascii(stad): #Byt ut mot asciin
+def get_city_ascii(stad, stad_i = antal_fiendestäder): #Byt ut mot asciin
     if stad.visas != True:
-        return "HID"
+        return "???"
 
     match stad.stads_typ:
         case STADS_TYPER.TOM:
+            if stad_i < antal_fiendestäder:
+                return "---"
             return "TOM"
         case STADS_TYPER.FABRIK:
             return "FAB"
         case STADS_TYPER.MORTAR:
-            return "MOR"
+            return "7-o"
         case STADS_TYPER.RUIN:
-            return "RUI"
+            return "..."
 def s(stad): #Dåligt namn men de ä ba för att show_scene ska va läsbart
-    ascii = get_city_ascii(städer[stad])
+    ascii = get_city_ascii(städer[stad], stad)
     if stad == selected_city:
         return f"[{ascii}] "
     else:
@@ -235,9 +237,12 @@ def show_effect(message, city_i, effect):
     clear_effects(text)
 
     match city_i:
-        case 0: effects_2D[0][4] = effect
-        case 1: effects_2D[2][16] = effect
-        case 2: effects_2D[3][14] = effect
+        case 0: effects_2D[1][6] = effect
+        case 1: effects_2D[4][9] = effect
+        case 2: effects_2D[2][17] = effect
+        case 3: effects_2D[1][33] = effect
+        case 4: effects_2D[5][31] = effect
+        case 5: effects_2D[7][23] = effect
         case _: effects_2D[3][14] = effect
 
     print("\033c",end="")
@@ -444,7 +449,8 @@ def handle_command(target_city:int, command:str, enemie_move = False):
     print(stads_namn[target_city], command)
 
     if städer[target_city].hp <= 0:
-        notify("Det här är en ruin, du kan inte göra något här", 1.5)
+        if not enemie_move:
+            notify("Det här är en ruin, du kan inte göra något här", 1.5)
         return
 
     #Build commands
@@ -455,7 +461,7 @@ def handle_command(target_city:int, command:str, enemie_move = False):
                 notify("Dina bunkrar ökade stadens hp, nu: "+ str(städer[target_city].hp)+ "hp",2)
             else:
                 notify(enemie_last_action)
-        case "BUILD MORTAR":
+        case "BUILD CANNON":
             städer[target_city].stads_typ = STADS_TYPER.MORTAR
 
         case "PROPAGANDA":
@@ -508,10 +514,10 @@ def enemie_logic_MK1():
         if städer[target_city].stads_typ != STADS_TYPER.TOM:
             target_city = random.randint(antal_fiendestäder, len(städer)-1)
         else:
-            handle_command(target_city, random.choice(["BUILD BUNKERS","BUILD MORTAR"]), True)
+            handle_command(target_city, random.choice(["BUILD BUNKERS","BUILD CANNON"]), True)
 
     else: #Spelarstad
-        enemie_last_action = f"{stads_namn[target_city]}, ATTACKED"
+        enemie_last_action = f"{stads_namn[target_city]} was ATTACKED"
         handle_command(target_city, "ENEMIE_ATTACK")
 
         
@@ -532,7 +538,7 @@ def enemie_logic_MK2():
     if possible_build_city != NotImplemented:
         if random.randint(0,1) == 1:
             enemie_last_action = "Enemie worked secretly"
-            handle_command(possible_build_city, "BUILD MORTAR")
+            handle_command(possible_build_city, "BUILD CANNON")
             return
 
     l = 0
@@ -559,6 +565,7 @@ def enemie_logic_MK2():
 
 def next_game_stage():
     global game_stage, spelare_pengar, spelare_attackstyrka, fiende_attackstyrka
+
     if game_stage == GAME_STAGES.PLAYER_TURN:
         game_stage = GAME_STAGES.ENEMIE_TURN
         for stad_i in range(0, antal_fiendestäder):
@@ -664,6 +671,7 @@ while True:
 
 while True:
     print("\033c",end="")
+
     if game_stage == GAME_STAGES.PLAYER_TURN:
         show_scene()
         handle_input()
