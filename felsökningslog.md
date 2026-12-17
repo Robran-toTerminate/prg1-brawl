@@ -72,3 +72,7 @@ Attackerna visas inte på rätt ställe.
 Jag visste redan om detta eftersom att jag nyligen har ändrat kartan, därför är städerna på nya ställen
 
 Löst genom att ändra var attackerna visas
+
+
+17 DEC
+Propaganda fungerar inte pga omstrukturering i koden

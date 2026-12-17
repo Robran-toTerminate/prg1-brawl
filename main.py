@@ -75,7 +75,8 @@ stads_namn = ["FIENDESTAD","FIENDESTAD","FIENDESTAD", "Helsingfors", "Umeå", "L
 spelare_pengar = 100
 fiende_pengar = 100
 
-spelare_attackstyrka = 2
+spelare_attackstyrka = 1
+spelare_attackstyrka_mult = 1
 fiende_attackstyrka = 1
 
 
@@ -161,7 +162,7 @@ def side_panel(line):
     elif side_panel_state == SIDE_PANEL_STATE.STATS:
         match line:
             case 0: return f"|   - DESTROY their cities - "
-            case 2: return f"| Attack Power: {spelare_attackstyrka}     "
+            case 2: return f"| Attack Power: {round(spelare_attackstyrka*spelare_attackstyrka_mult,2)}     "
             case 3: return f"|               "
             case 4: return f"|               "
             case 5: return f"| Enter d to return here  "
@@ -448,7 +449,7 @@ def handle_input():
     elif selected_action < 0:
         selected_action = 2            
 def handle_command(target_city:int, command:str, enemie_move = False):
-    global spelare_attackstyrka, fiende_attackstyrka, spelare_pengar
+    global spelare_attackstyrka, fiende_attackstyrka, spelare_pengar, spelare_attackstyrka_mult
     print(stads_namn[target_city], command)
 
     if städer[target_city].hp <= 0:
@@ -465,10 +466,18 @@ def handle_command(target_city:int, command:str, enemie_move = False):
             else:
                 notify(enemie_last_action)
         case "BUILD CANNON":
-            städer[target_city].stads_typ = STADS_TYPER.MORTAR
+            if städer[target_city].stads_typ == STADS_TYPER.TOM:
+                städer[target_city].stads_typ = STADS_TYPER.MORTAR
+                if not enemie_move:
+                    notify("Din attackstyrka har ökats")
+            else:
+                if not enemie_move:
+                    notify("Du har redan byggt här")
+                    return
+
 
         case "PROPAGANDA":
-            spelare_attackstyrka *= 1.2
+            spelare_attackstyrka_mult += 0.2
             spelare_pengar *= 1.2
             notify("Attackstyrka ökades med 20%", 2)
         case "RENAME":
@@ -482,14 +491,16 @@ def handle_command(target_city:int, command:str, enemie_move = False):
 
 
         case "ATTACK":
-            städer[target_city].hp -= spelare_attackstyrka
-            if städer[target_city].hp <= 0:
+            städer[target_city].hp -= spelare_attackstyrka*spelare_attackstyrka_mult
+            if städer[target_city].hp < 0.1:
                 städer[target_city].stads_typ = STADS_TYPER.RUIN
+                städer[target_city].hp = 0
             show_effect("You attacked!", target_city, [2,1])
         case "ENEMIE_ATTACK":
             städer[target_city].hp -= fiende_attackstyrka
-            if städer[target_city].hp <= 0:
+            if städer[target_city].hp < 0.1:
                 städer[target_city].stads_typ = STADS_TYPER.RUIN
+                städer[target_city].hp = 0
             show_effect(enemie_last_action, target_city,[2,1])
 
 
@@ -541,7 +552,7 @@ def enemie_logic_MK2():
     if possible_build_city != NotImplemented:
         if random.randint(0,1) == 1:
             enemie_last_action = "Enemie worked secretly"
-            handle_command(possible_build_city, "BUILD CANNON")
+            handle_command(possible_build_city, "BUILD CANNON", True)
             return
 
     l = 0
@@ -555,7 +566,37 @@ def enemie_logic_MK2():
 
         if l > 10:
             break
+def enemie_logic_MK3():
+    global enemie_last_action, mk3_targeted_city
+    for city_i in range(antal_fiendestäder):
+        if städer[city_i].hp < 10 and städer[city_i].hp > 0 and spelare_attackstyrka*spelare_attackstyrka_mult <= 3:
+            enemie_last_action = "Enemie reinforced their city"
+            handle_command(city_i, "BUILD BUNKERS", True)
+            return
 
+    possible_build_city = NotImplemented
+    for city_i in range(antal_fiendestäder):
+        if städer[city_i].stads_typ == STADS_TYPER.TOM and städer[city_i].hp >= 10:
+            possible_build_city = city_i
+
+    if possible_build_city != NotImplemented:
+        handle_command(possible_build_city,"BUILD CANNON", True)
+        enemie_last_action = "Enemie is working, secretly"
+        return
+    
+    if mk3_targeted_city == NotImplemented or städer[mk3_targeted_city].stads_typ == STADS_TYPER.RUIN:
+        for p_city_i in range(antal_fiendestäder, len(städer)):
+            if städer[p_city_i].stads_typ != STADS_TYPER.RUIN:
+                mk3_targeted_city = p_city_i
+                break
+        
+    enemie_last_action = f"ENEMIE ATTACKED {stads_namn[mk3_targeted_city].upper()}!"
+    handle_command(mk3_targeted_city, "ENEMIE_ATTACK", True)
+    
+
+
+
+mk3_targeted_city = NotImplemented
 
 
 
@@ -657,8 +698,8 @@ while True:
                                             |
                                             |
                 1 : Easy                    |
-                2 : Hard                    |
-                                            |
+                2 : Medium                  |
+                3 : Hard                    |
                                             |
     '''))
 
@@ -668,6 +709,9 @@ while True:
         break
     elif z == "2":
         enemie_ai_version = 2
+        break
+    elif z == "3":
+        enemie_ai_version = 3
         break
 
 
@@ -682,6 +726,7 @@ while True:
         match enemie_ai_version:
             case 1: enemie_logic_MK1()
             case 2: enemie_logic_MK2()
+            case 3: enemie_logic_MK3()
 
         next_game_stage()
 
@@ -692,6 +737,8 @@ while True:
         next_game_stage()
 
     if game_stage == GAME_STAGES.PLAYER_LOSS:
+        show_scene()
+        time.sleep(3)
         print("\033c",end="")
 
         print((f'''
@@ -707,6 +754,8 @@ while True:
     '''))
         break
     elif game_stage == GAME_STAGES.PLAYER_WIN:
+        show_scene()
+        time.sleep(3)
         print("\033c",end="")
 
         print((f'''
@@ -740,4 +789,5 @@ print((f'''
                                             |
     '''))
 
+time.sleep(10)
 
