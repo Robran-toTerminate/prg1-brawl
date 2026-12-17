@@ -783,7 +783,7 @@ print((f'''
                                             |
                Creator : Robin              |
             Valdemar: var också här         |
-                                            |
+            Alexsander: was here            |
                                             |
              Thanks for playing!            |
                                             |
@@ -791,3 +791,7 @@ print((f'''
 
 time.sleep(10)
 
+sigma = 100 #av Alexander
+while True: 
+    sigma= sigma * 999
+    print(sigma)
